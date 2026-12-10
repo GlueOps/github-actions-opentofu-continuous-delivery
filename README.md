@@ -53,6 +53,11 @@ jobs:
             key=${{ github.repository }}/terraform.tfstate
 ```
 
+## Provider lock file
+
+Commit a complete `.terraform.lock.hcl` next to your configuration. Every `tofu init` the action runs uses `-lockfile=readonly`, so the workflow fails with "Provider dependency changes detected" when the lock file is missing or doesn't cover every provider the configuration (including its modules) needs. Generate or update it locally with `tofu init` (add `-upgrade` to move providers to newer allowed versions) and commit the result.
+
+
 # Workflow Breakdown
 
 ## Triggers
