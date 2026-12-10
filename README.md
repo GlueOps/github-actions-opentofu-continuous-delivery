@@ -55,8 +55,14 @@ jobs:
 
 ## Provider lock file
 
-Commit a complete `.terraform.lock.hcl` next to your configuration. Every `tofu init` the action runs uses `-lockfile=readonly`, so the workflow fails with "Provider dependency changes detected" when the lock file is missing or doesn't cover every provider the configuration (including its modules) needs. Generate or update it locally with `tofu init` (add `-upgrade` to move providers to newer allowed versions) and commit the result.
+Commit a complete `.terraform.lock.hcl` next to your configuration. Every `tofu init` the action runs uses `-lockfile=readonly`, so the workflow fails with "Provider dependency changes detected" when the lock file is missing or doesn't cover every provider the configuration (including its modules) needs. Generate or update it locally and commit the result:
 
+```sh
+tofu init -upgrade   # -upgrade only when you want newer allowed provider versions
+tofu providers lock -platform=linux_amd64 -platform=darwin_arm64   # add hashes for CI and your machine
+```
+
+The action sets `TF_CLI_ARGS_init` on its init steps, which replaces any value you set for it in the calling workflow.
 
 # Workflow Breakdown
 
@@ -154,6 +160,8 @@ env:
 
 ## Error Handling
 Formatting Errors: The action checks for proper formatting using tofu fmt. If formatting issues are detected, the workflow will fail with a prompt to run tofu fmt.
+
+Lock file errors: "Provider dependency changes detected" means `.terraform.lock.hcl` is missing or out of date; regenerate it as described in [Provider lock file](#provider-lock-file).
 
 
 
