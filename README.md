@@ -53,6 +53,17 @@ jobs:
             key=${{ github.repository }}/terraform.tfstate
 ```
 
+## Provider lock file
+
+Commit a complete `.terraform.lock.hcl` next to your configuration. Every `tofu init` the action runs uses `-lockfile=readonly`, so the workflow fails with "Provider dependency changes detected" when the lock file is missing or doesn't cover every provider the configuration (including its modules) needs. Generate or update it locally and commit the result:
+
+```sh
+tofu init -upgrade   # -upgrade only when you want newer allowed provider versions
+tofu providers lock -platform=linux_amd64 -platform=darwin_arm64   # add hashes for CI and your machine
+```
+
+Set `lockfile_readonly: "false"` to turn the check off. To pass extra `tofu init` flags, use `init_args` (the action sets `TF_CLI_ARGS_init` itself, replacing any value from the calling workflow).
+
 # Workflow Breakdown
 
 ## Triggers
@@ -98,6 +109,8 @@ Beyond `contents: read` for checkout, the `tofu-plan.txt` artifact needs no `GIT
 | `backend_config_file` | Path to a backend config file | ❌ | `""` |
 | `variables` | Variable definitions | ❌ | `""` |
 | `var_file` | List of var file paths, one per line | ❌ | `""` |
+| `lockfile_readonly` | Run `tofu init` with `-lockfile=readonly`, failing when `.terraform.lock.hcl` is missing or incomplete | ❌ | `true` |
+| `init_args` | Extra flags appended to every `tofu init` | ❌ | `""` |
 | `parallelism` | Limit the number of concurrent operations | ❌ | `0` |
 | `label` | A friendly name for this plan | ❌ | `""` |
 | `target` | List of resources to target for the apply, one per line | ❌ | `""` |
@@ -149,6 +162,8 @@ env:
 
 ## Error Handling
 Formatting Errors: The action checks for proper formatting using tofu fmt. If formatting issues are detected, the workflow will fail with a prompt to run tofu fmt.
+
+Lock file errors: "Provider dependency changes detected" means `.terraform.lock.hcl` is missing or out of date; regenerate it as described in [Provider lock file](#provider-lock-file).
 
 
 

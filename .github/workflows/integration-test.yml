@@ -82,6 +82,48 @@ jobs:
           printf '%s' "$body" | grep -q '<details>' || { echo "::error::comment did not inline the plan (<details> missing)"; exit 1; }
           printf '%s' "$body" | grep -q 'null_resource' || { echo "::error::comment did not contain the inlined plan content"; exit 1; }
 
+  # Same fixture as test/ but without a lock file: the action must fail (readonly lock mode).
+  missing-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Run action without a lock file
+        id: tofu
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/no-lock
+          backend_type: local
+          add_github_comment: "false"
+
+      - name: Assert the action failed
+        shell: bash
+        run: test "${{ steps.tofu.outcome }}" = "failure"
+
+  # init_args is appended to -lockfile=readonly: -upgrade conflicts with it, so init must fail
+  # (before plan, so this job uploads no tofu-plan.txt to clash with smoke's).
+  init-args:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Run action with init_args -upgrade
+        id: tofu
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test
+          backend_type: local
+          add_github_comment: "false"
+          init_args: -upgrade
+
+      - name: Assert the action failed
+        shell: bash
+        run: test "${{ steps.tofu.outcome }}" = "failure"
+
   verify-artifact:
     needs: smoke
     runs-on: ubuntu-latest
