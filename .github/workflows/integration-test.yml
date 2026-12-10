@@ -89,10 +89,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
+      # Caller-side attempts to switch the readonly check off; the action must ignore both.
       - name: Run action without a lock file
         id: tofu
         continue-on-error: true
         uses: ./
+        env:
+          TF_CLI_ARGS: -lockfile=
+          TERRAFORM_PRE_RUN: touch "$GITHUB_WORKSPACE/pre-run-ran"
         with:
           path: test/no-lock
           backend_type: local
@@ -100,7 +104,9 @@ jobs:
 
       - name: Assert the action failed
         shell: bash
-        run: test "${{ steps.tofu.outcome }}" = "failure"
+        run: |
+          test "${{ steps.tofu.outcome }}" = "failure"
+          test ! -e pre-run-ran
 
   verify-artifact:
     needs: smoke

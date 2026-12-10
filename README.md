@@ -62,7 +62,7 @@ tofu init -upgrade   # -upgrade only when you want newer allowed provider versio
 tofu providers lock -platform=linux_amd64 -platform=darwin_arm64   # add hashes for CI and your machine
 ```
 
-The action sets `TF_CLI_ARGS_init` on its init steps, which replaces any value you set for it in the calling workflow.
+The check can't be switched off from the calling workflow: on its init steps the action sets `TF_CLI_ARGS_init` and clears `TF_CLI_ARGS` and dflook's `TERRAFORM_PRE_RUN`, replacing any values you set for them.
 
 # Workflow Breakdown
 
