@@ -30,6 +30,10 @@ inputs:
     description: List of var file paths, one per line
     required: false
     default: ""
+  init_args:
+    description: Extra flags appended to every tofu init (after -lockfile=readonly)
+    required: false
+    default: ""
   parallelism:
     description: Limit the number of concurrent operations
     required: false
@@ -104,10 +108,6 @@ runs:
     - name: tofu fmt
       uses: dflook/tofu-fmt-check@1ae8a83029b8ad8e6c6a12834e0d3d9cd0e34d5f # v2.2.3
       id: fmt-check
-      # Runs before validate; dflook executes TERRAFORM_PRE_RUN here too (see the init steps below).
-      env:
-        TF_CLI_ARGS: ""
-        TERRAFORM_PRE_RUN: ""
       with:
         path: ${{ inputs.path }}
         workspace: ${{ inputs.workspace }}
@@ -122,13 +122,10 @@ runs:
     - name: tofu validate
       uses: dflook/tofu-validate@c8302866c84a04122d6d267295cfff3a58040fce # v2.2.3
       id: Validation
-      # Fail instead of resolving providers missing from the committed .terraform.lock.hcl.
-      # TF_CLI_ARGS (a later -lockfile= cancels readonly) and TERRAFORM_PRE_RUN (could write a lock
-      # before init) are cleared so a calling workflow can't switch the check off.
+      # Fail instead of resolving providers missing from the committed .terraform.lock.hcl;
+      # init_args is appended, so callers can add flags (a later -lockfile= opts out).
       env:
-        TF_CLI_ARGS_init: -lockfile=readonly
-        TF_CLI_ARGS: ""
-        TERRAFORM_PRE_RUN: ""
+        TF_CLI_ARGS_init: -lockfile=readonly ${{ inputs.init_args }}
       with:
         path: ${{ inputs.path }}
         workspace: ${{ inputs.workspace }}
@@ -139,9 +136,7 @@ runs:
       uses: dflook/tofu-version@9a5175482d81916fc46c86e2613f4ad06703bd18 # v2.2.3
       id: Versions
       env:
-        TF_CLI_ARGS_init: -lockfile=readonly
-        TF_CLI_ARGS: ""
-        TERRAFORM_PRE_RUN: ""
+        TF_CLI_ARGS_init: -lockfile=readonly ${{ inputs.init_args }}
       with:
         path: ${{ inputs.path }}
         workspace: ${{ inputs.workspace }}
@@ -152,9 +147,7 @@ runs:
       id: plan
       uses: dflook/tofu-plan@3f5dc358343fb58cd60f83b019e810315aa8258f # v2.2.3
       env:
-        TF_CLI_ARGS_init: -lockfile=readonly
-        TF_CLI_ARGS: ""
-        TERRAFORM_PRE_RUN: ""
+        TF_CLI_ARGS_init: -lockfile=readonly ${{ inputs.init_args }}
       with:
         path: ${{ inputs.path }}
         workspace: ${{ inputs.workspace }}
@@ -326,9 +319,7 @@ runs:
       if: github.ref_name == 'main' && steps.plan.outputs.changes == 'true'
       uses: dflook/tofu-apply@c254eb5b2e48978c05587373100d26b604c2182d # v2.2.3
       env:
-        TF_CLI_ARGS_init: -lockfile=readonly
-        TF_CLI_ARGS: ""
-        TERRAFORM_PRE_RUN: ""
+        TF_CLI_ARGS_init: -lockfile=readonly ${{ inputs.init_args }}
       with:
         path: ${{ inputs.path }}
         workspace: ${{ inputs.workspace }}

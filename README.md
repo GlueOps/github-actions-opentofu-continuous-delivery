@@ -62,7 +62,7 @@ tofu init -upgrade   # -upgrade only when you want newer allowed provider versio
 tofu providers lock -platform=linux_amd64 -platform=darwin_arm64   # add hashes for CI and your machine
 ```
 
-The check can't be switched off from the calling workflow: on its init steps the action sets `TF_CLI_ARGS_init` and clears `TF_CLI_ARGS` and dflook's `TERRAFORM_PRE_RUN`, replacing any values you set for them.
+To pass extra `tofu init` flags, use the `init_args` input; it's appended after `-lockfile=readonly` (the action sets `TF_CLI_ARGS_init` itself, replacing any value from the calling workflow).
 
 # Workflow Breakdown
 
@@ -109,6 +109,7 @@ Beyond `contents: read` for checkout, the `tofu-plan.txt` artifact needs no `GIT
 | `backend_config_file` | Path to a backend config file | ❌ | `""` |
 | `variables` | Variable definitions | ❌ | `""` |
 | `var_file` | List of var file paths, one per line | ❌ | `""` |
+| `init_args` | Extra flags appended to every `tofu init`, after `-lockfile=readonly` | ❌ | `""` |
 | `parallelism` | Limit the number of concurrent operations | ❌ | `0` |
 | `label` | A friendly name for this plan | ❌ | `""` |
 | `target` | List of resources to target for the apply, one per line | ❌ | `""` |
