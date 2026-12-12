@@ -136,7 +136,7 @@ runs:
         backend_config_file: ${{ inputs.backend_config_file }}
 
     - name: Test tofu-version
-      uses: dflook/tofu-version@9a5175482d81916fc46c86e2613f4ad06703bd18 # v2.2.3
+      uses: dflook/tofu-version@89702a7f1321f95cce8744285009798c0ed08040 # v3.1.3
       id: Versions
       env:
         TF_CLI_ARGS_init: ${{ inputs.lockfile_readonly == 'true' && '-lockfile=readonly' || '' }} ${{ inputs.init_args }}
