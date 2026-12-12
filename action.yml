@@ -110,7 +110,7 @@ runs:
       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
     - name: tofu fmt
-      uses: dflook/tofu-fmt-check@1ae8a83029b8ad8e6c6a12834e0d3d9cd0e34d5f # v2.2.3
+      uses: dflook/tofu-fmt-check@217f229e54c371781fe9ab1939d76e3448624a5f # v3.1.3
       id: fmt-check
       with:
         path: ${{ inputs.path }}
