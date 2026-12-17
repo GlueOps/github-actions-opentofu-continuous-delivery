@@ -124,7 +124,7 @@ runs:
       run: echo "Please format your tofu correctly. Use 'tofu fmt' or 'tofu fmt'"
 
     - name: tofu validate
-      uses: dflook/tofu-validate@c8302866c84a04122d6d267295cfff3a58040fce # v2.2.3
+      uses: dflook/tofu-validate@cc1e9aea7cf2215dce8f89c06f5a25f6e6c2d8d1 # v3.1.3
       id: Validation
       # By default, fail instead of resolving providers missing from the committed .terraform.lock.hcl.
       env:
