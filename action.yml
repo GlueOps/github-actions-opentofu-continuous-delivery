@@ -148,7 +148,7 @@ runs:
 
     - name: tofu plan
       id: plan
-      uses: dflook/tofu-plan@3f5dc358343fb58cd60f83b019e810315aa8258f # v2.2.3
+      uses: dflook/tofu-plan@0f690c855ee068cc5d4e0b9f3373b9b7990e73e0 # v3.1.3
       env:
         TF_CLI_ARGS_init: ${{ inputs.lockfile_readonly == 'true' && '-lockfile=readonly' || '' }} ${{ inputs.init_args }}
       with:
