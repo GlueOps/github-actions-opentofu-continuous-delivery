@@ -1,5 +1,23 @@
 # Changelog
 
+## [8.0.0](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/compare/v7.0.0...v8.0.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* use the GlueOps/manual-approval prebuilt image with a 15-minute approval timeout ([#186](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/186))
+
+### Features
+
+* **deps:** update actions/checkout action to v7 ([#170](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/170)) ([a84dcf0](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/a84dcf0db357f3a534ac966ee88f485465ff3979))
+* **deps:** update actions/create-github-app-token action to v3.4.0 ([#185](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/185)) ([de0a56e](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/de0a56e345bf1f4a3ed2d5664535eec6a32815be))
+* **deps:** update dflook/tofu-apply action to v3 ([#180](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/180)) ([71cf3fd](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/71cf3fdfda62adbcbb999b5f98267f2819380780))
+* **deps:** update dflook/tofu-fmt-check action to v3 ([#159](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/159)) ([2f7b06e](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/2f7b06ea3e49cdacfea6d17aff46f9c71751dcc6))
+* **deps:** update dflook/tofu-plan action to v3 ([#179](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/179)) ([9884bce](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/9884bce27a9957eba4a1439fef01029537c50791))
+* **deps:** update dflook/tofu-validate action to v3 ([#184](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/184)) ([448d679](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/448d679291b74134d031ee2ab054302325dcfb5e))
+* **deps:** update dflook/tofu-version action to v3 ([#181](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/181)) ([8fc763a](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/8fc763a931c367da249b759dd145fa6a76f8bbc4))
+* use the GlueOps/manual-approval prebuilt image with a 15-minute approval timeout ([#186](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/issues/186)) ([081d1fc](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/commit/081d1fccf2025ef0610a9db7ddcea95be2a28db8))
+
 ## [7.0.0](https://github.com/GlueOps/github-actions-opentofu-continuous-delivery/compare/v6.1.1...v7.0.0) (2026-12-10)
 
 
