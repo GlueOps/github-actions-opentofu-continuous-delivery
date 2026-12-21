@@ -69,6 +69,10 @@ inputs:
     description: "If enabled, any changes including: Destroy, Apply, Replace will be automatically approved."
     required: false
     default: "false"
+  approval_timeout_minutes:
+    description: Minutes to wait for an approval before failing without applying. Empty waits until the job times out.
+    required: false
+    default: "15"
 
 outputs:
   tofu:
@@ -299,12 +303,7 @@ runs:
     ## DO NOT REMOVE THIS MANUAL APPROVAL STEP UNLESS YOU WANT AUTO APPLY WITHOUT ANY APPROVALS.
     - name: Approve or Deny tofu apply
       if: github.ref_name == 'main' && steps.plan.outputs.changes == 'true' && inputs.ENABLE_DANGEROUS_AUTO_APPLY_MODE == 'false'
-      # Vendored copy of trstringer/manual-approval (v1.12.0) with the Docker
-      # image pinned to an immutable digest — see vendored/manual-approval/action.yaml.
-      # Referenced by full repo path: a local "./" ref does NOT resolve from
-      # inside a composite action (actions/runner#1348). The @ref is the commit
-      # that contains the vendored file; bump it when the vendored file changes.
-      uses: GlueOps/github-actions-opentofu-continuous-delivery/vendored/manual-approval@f77db6210b99a916ea1c16aa14722a3e96fe20e4 # trstringer/manual-approval v1.12.0, digest-pinned
+      uses: docker://ghcr.io/glueops/manual-approval:v2.1.0@sha256:d3f81dbb4be5399e1144e919fe6699d866e9eab1955ddd79fc54c75bd4bcdb36
       with:
         secret: ${{ github.token }}
         approvers: ${{ github.actor }}
@@ -316,6 +315,7 @@ runs:
         issue-body: "Approve or Deny tofu apply."
         issue-body-file-path: ${{ steps.bodies.outputs.issue_relpath }}
         exclude-workflow-initiator-as-approver: false
+        timeout-minutes: ${{ inputs.approval_timeout_minutes }}
 
     - name: tofu apply
       id: apply
