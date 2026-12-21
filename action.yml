@@ -303,7 +303,7 @@ runs:
     ## DO NOT REMOVE THIS MANUAL APPROVAL STEP UNLESS YOU WANT AUTO APPLY WITHOUT ANY APPROVALS.
     - name: Approve or Deny tofu apply
       if: github.ref_name == 'main' && steps.plan.outputs.changes == 'true' && inputs.ENABLE_DANGEROUS_AUTO_APPLY_MODE == 'false'
-      uses: docker://ghcr.io/glueops/manual-approval:v2.1.0@sha256:d3f81dbb4be5399e1144e919fe6699d866e9eab1955ddd79fc54c75bd4bcdb36
+      uses: docker://ghcr.io/glueops/manual-approval:v2.1.1@sha256:c2bd34743a4598778e37e6c3c9916e3aa83f35391a25ab0e405e84294f17a7c9
       with:
         secret: ${{ github.token }}
         approvers: ${{ github.actor }}
