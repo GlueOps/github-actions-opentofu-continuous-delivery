@@ -4,7 +4,7 @@
 
 ## Introduction
 
-This action is an opinionated wrapper around the work of Daniel Flook: https://github.com/dflook/terraform-github-actions and leverages https://github.com/trstringer/manual-approval as the approval step before applying.
+This action is an opinionated wrapper around the work of Daniel Flook: https://github.com/dflook/terraform-github-actions and uses [GlueOps/manual-approval](https://github.com/GlueOps/manual-approval) (a fork of Thomas Stringer's https://github.com/trstringer/manual-approval) as the approval step before applying.
 
 ## Usage
 
@@ -81,13 +81,26 @@ GitHub issue and comment bodies are capped at **65,536 characters**, so a large 
 
 - Whenever a text plan is produced, the full plan is uploaded as a downloadable **artifact** named `tofu-plan.txt`. It is uploaded uncompressed (`archive: false`), so it downloads as a single `.txt` file with no zip to extract, and has no practical size limit. (See the note below for the one case where no text plan exists.)
 - On pull requests, a single sticky comment is posted (and updated in place on each push) that **always** has a link to download the artifact, and **also inlines the full plan** (in a collapsible block) **when the whole comment fits** under the 65,536-character limit. If the plan is too large to fit, the comment is link-only — it never includes a partial plan. Controlled by `add_github_comment` (default `true`; set `false` to disable). The upstream dflook plan comment is always disabled, since it truncates large plans.
-- On an apply to `main` that requires manual approval, [manual-approval](https://github.com/trstringer/manual-approval) posts the same content as a **comment on the approval issue**: always the artifact download link, plus the inlined plan when it fits.
+- On an apply to `main` that requires manual approval, [manual-approval](https://github.com/GlueOps/manual-approval) posts the same content as a **comment on the approval issue**: always the artifact download link, plus the inlined plan when it fits.
 
 > **Note:** Both surfaces depend on a human-readable plan being produced. For `remote`/`cloud` backends running in auto-approve mode, OpenTofu emits no text plan (`text_plan_path` is unset), so the artifact and the inline plan are skipped. Non-PR runs (`push` to `main`, `workflow_dispatch`) post no PR comment; the plan is on the artifact, and on `main` the approval issue links to it.
 
 > **⚠️ Sensitive data:** A plan can contain secrets in cleartext — any provider/resource attribute not explicitly marked `sensitive` (connection strings, IAM policy documents, tokens, etc.) is rendered verbatim. The `tofu-plan.txt` artifact — and the plan inlined in the PR comment / approval issue when small enough — are visible to anyone with read/Actions access to the repository. Because the plan is also posted as a comment/issue, the full body is additionally delivered via GitHub **email/push notifications** to PR and issue subscribers. The artifact is kept per your repository's default artifact retention. Treat all of these accordingly: restrict repository access, watch who is subscribed, and/or lower the artifact retention if your plans can expose sensitive values.
 
 Because the artifact and the comment/issue are produced before the approval gate, you can review the plan and then approve or deny — no need to cancel and re-run.
+
+## Approval gate
+
+On `main`, when the plan has changes, the action opens an issue assigned to the user who triggered the run (`github.actor`). That user approves by commenting `approve`, `approved`, `lgtm` or `yes`, or denies with `deny`, `denied` or `no`. `tofu apply` runs only after an approval. The issue is closed in every case, and the apply is skipped when:
+
+- the approver denies;
+- nobody answers within `approval_timeout_minutes` (default 15; empty waits until the job times out);
+- the run is cancelled or hits the job's `timeout-minutes`;
+- the GitHub API keeps failing while it waits.
+
+A run triggered by a bot (for example, a bot that auto-merges PRs) can't be approved, so it times out without applying. Set `ENABLE_DANGEROUS_AUTO_APPLY_MODE` to skip the gate.
+
+The gate runs the prebuilt `ghcr.io/glueops/manual-approval` image through the `ghcr.repo.gpkg.io` proxy, pinned by digest, so the runner needs Docker and access to `ghcr.repo.gpkg.io`.
 
 ## Permissions
 
@@ -119,6 +132,7 @@ Beyond `contents: read` for checkout, the `tofu-plan.txt` artifact needs no `GIT
 | `backend_type` | The backend plugin name | ✅ | _None_ |
 | `add_github_comment` | Post a sticky PR comment with the plan (inlined when it fits, otherwise a link to the `tofu-plan.txt` artifact). | ❌ | `true` |
 | `ENABLE_DANGEROUS_AUTO_APPLY_MODE` | If enabled, any changes including Destroy, Apply, and Replace will be automatically approved (skips the manual approval step). | ❌ | `false` |
+| `approval_timeout_minutes` | Minutes (1 or more) to wait for an approval before failing without applying. Empty, not `0`, waits until the job times out. See [Approval gate](#approval-gate). | ❌ | `15` |
 
 ## Outputs
 
