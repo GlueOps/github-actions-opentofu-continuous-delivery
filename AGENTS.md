@@ -26,6 +26,6 @@ There is nothing to build. The integration test runs on every PR; read its resul
 
 ## Decisions
 
-- **Prebuilt approval image** (`docker://ghcr.io/glueops/manual-approval:vX.Y.Z@sha256:…`), not `uses: GlueOps/manual-approval@<sha>`, which builds the image at every job setup.
+- **Prebuilt approval image** (`docker://ghcr.repo.gpkg.io/glueops/manual-approval:vX.Y.Z@sha256:…`, pulled through the `ghcr.repo.gpkg.io` proxy for ghcr.io), not `uses: GlueOps/manual-approval@<sha>`, which builds the image at every job setup.
 - **Approver is `github.actor`** with `minimum-approvals: 1` and the initiator allowed to approve. A bot-triggered run can't be approved and times out.
 - **Approval timeout** defaults to 15 minutes (`approval_timeout_minutes`); empty waits until the job times out.

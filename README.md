@@ -100,7 +100,7 @@ On `main`, when the plan has changes, the action opens an issue assigned to the 
 
 A run triggered by a bot (for example, a bot that auto-merges PRs) can't be approved, so it times out without applying. Set `ENABLE_DANGEROUS_AUTO_APPLY_MODE` to skip the gate.
 
-The gate runs the prebuilt `ghcr.io/glueops/manual-approval` image, pinned by digest, so the runner needs Docker and access to `ghcr.io`.
+The gate runs the prebuilt `ghcr.io/glueops/manual-approval` image through the `ghcr.repo.gpkg.io` proxy, pinned by digest, so the runner needs Docker and access to `ghcr.repo.gpkg.io`.
 
 ## Permissions
 
