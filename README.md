@@ -132,7 +132,7 @@ Beyond `contents: read` for checkout, the `tofu-plan.txt` artifact needs no `GIT
 | `backend_type` | The backend plugin name | ✅ | _None_ |
 | `add_github_comment` | Post a sticky PR comment with the plan (inlined when it fits, otherwise a link to the `tofu-plan.txt` artifact). | ❌ | `true` |
 | `ENABLE_DANGEROUS_AUTO_APPLY_MODE` | If enabled, any changes including Destroy, Apply, and Replace will be automatically approved (skips the manual approval step). | ❌ | `false` |
-| `approval_timeout_minutes` | Minutes to wait for an approval before failing without applying. Empty waits until the job times out. See [Approval gate](#approval-gate). | ❌ | `15` |
+| `approval_timeout_minutes` | Minutes (1 or more) to wait for an approval before failing without applying. Empty, not `0`, waits until the job times out. See [Approval gate](#approval-gate). | ❌ | `15` |
 
 ## Outputs
 

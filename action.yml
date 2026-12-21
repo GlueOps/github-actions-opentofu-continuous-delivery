@@ -70,7 +70,7 @@ inputs:
     required: false
     default: "false"
   approval_timeout_minutes:
-    description: Minutes to wait for an approval before failing without applying. Empty waits until the job times out.
+    description: Minutes (1 or more) to wait for an approval before failing without applying. Empty waits until the job times out.
     required: false
     default: "15"
 
